@@ -37,11 +37,10 @@ class Collection {
         // Assume API returns an object with "comments" containing a "data" array.
         data = { comments: json.comments && json.comments.data ? json.comments.data : [] };
       }
-      // Map fetched comments into tickets with our updated structure.
+      // Map fetched comments into tickets using raw text content
       this.data = data.comments.map(({ comment }) => {
-        const children = comment.content.children;
         return {
-          message: children[0]?.children[0]?.text || '',
+          message: comment.content || '',
           username: comment.author.username,
           id: comment.id,
           createdAt: comment.created_at
@@ -57,14 +56,8 @@ class Collection {
     try {
       const project = await window.websim.getCurrentProject();
       const projectId = project.id;
-      // Build content object array with raw text input.
-      const contentObj = [
-        {
-          type: "paragraph",
-          children: [{ type: "text", text: data.message }]
-        }
-      ];
-      const content = JSON.stringify({ type: "document", children: contentObj });
+      // Use the raw text input directly for content
+      let content = data.message;
 
       let commentResponse;
       if (window.websim && typeof window.websim.createComment === 'function') {
@@ -80,9 +73,8 @@ class Collection {
         commentResponse = await response.json();
       }
       const comment = commentResponse.comment;
-      const children = comment.content.children;
       const newTicket = {
-        message: children[0]?.children[0]?.text || '',
+        message: comment.content || '',
         username: comment.author.username,
         id: comment.id || crypto.randomUUID(),
         createdAt: comment.created_at

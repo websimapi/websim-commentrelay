@@ -14,7 +14,7 @@ function App() {
     initRoom();
   }, []);
 
-  // Check admin/moderator status every second.
+  // Check admin/moderator status every second (only "synthi" should see the panel)
   React.useEffect(() => {
     const intervalId = setInterval(async () => {
       try {
@@ -52,7 +52,8 @@ function App() {
     <div className="container">
       <h1>Websim Help Forum</h1>
       <form className="ticket-form" onSubmit={handleSubmit}>
-        <textarea
+        <input
+          type="text"
           value={newTicket}
           onChange={(e) => setNewTicket(e.target.value)}
           placeholder="Enter your ticket message..."
