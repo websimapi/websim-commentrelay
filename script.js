@@ -1,6 +1,8 @@
 function App() {
   const [tickets, setTickets] = React.useState([]);
   const [newTicket, setNewTicket] = React.useState('');
+  const [newCategory, setNewCategory] = React.useState('General Inquiry');
+  const [newLink, setNewLink] = React.useState('');
   const [room, setRoom] = React.useState(null);
   const [isAdmin, setIsAdmin] = React.useState(false);
 
@@ -16,7 +18,7 @@ function App() {
 
   // Check admin/moderator status every second (only "synthi" should see the panel)
   React.useEffect(() => {
-    const intervalId = setInterval(async () => {
+    const checkAdmin = async () => {
       try {
         if (window.websim && typeof window.websim.getUser === 'function') {
           const user = await window.websim.getUser();
@@ -28,15 +30,19 @@ function App() {
         console.error("Error checking admin status:", error);
         setIsAdmin(false);
       }
-    }, 1000);
+    };
+    checkAdmin();
+    const intervalId = setInterval(checkAdmin, 1000);
     return () => clearInterval(intervalId);
   }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (newTicket.trim() !== '' && room) {
-      await room.collection('comment').create({ message: newTicket });
+      await room.collection('comment').create({ message: newTicket, category: newCategory, link: newLink });
       setNewTicket('');
+      setNewCategory('General Inquiry');
+      setNewLink('');
     }
   };
 
@@ -57,6 +63,19 @@ function App() {
           value={newTicket}
           onChange={(e) => setNewTicket(e.target.value)}
           placeholder="Enter your ticket message..."
+        />
+        <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)}>
+          <option value="General Inquiry">General Inquiry</option>
+          <option value="Bug">Bug</option>
+          <option value="Feature Request">Feature Request</option>
+          <option value="Support">Support</option>
+          <option value="Other">Other</option>
+        </select>
+        <input
+          type="url"
+          value={newLink}
+          onChange={(e) => setNewLink(e.target.value)}
+          placeholder="Optional link (http://...)" 
         />
         <button type="submit">Submit Ticket</button>
       </form>
@@ -87,6 +106,12 @@ function Ticket({ ticket }) {
         <span>{new Date(ticket.createdAt).toLocaleString()}</span>
       </div>
       <p className="ticket-message">{ticket.message}</p>
+      {ticket.link && (
+         <p className="ticket-link">
+           <a href={ticket.link} target="_blank" rel="noopener noreferrer">{ticket.link}</a>
+         </p>
+      )}
+      <p className="ticket-category"><em>Category: {ticket.category}</em></p>
     </div>
   );
 }
@@ -102,6 +127,11 @@ function AdminPanel({ tickets, onDeleteTicket }) {
           <div className="admin-ticket" key={ticket.id}>
             <div>
               <strong>{ticket.username}</strong>: {ticket.message}
+              {ticket.link && (
+                <span> - <a href={ticket.link} target="_blank" rel="noopener noreferrer">{ticket.link}</a></span>
+              )}
+              <br />
+              <em>Category: {ticket.category}</em>
             </div>
             <button onClick={() => onDeleteTicket(ticket.id)}>Delete</button>
           </div>

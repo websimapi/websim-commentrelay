@@ -30,7 +30,9 @@ h1 {
   margin-bottom: 20px;
 }
 
-.ticket-form input[type="text"] {
+.ticket-form input[type="text"],
+.ticket-form input[type="url"],
+.ticket-form select {
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 4px;
@@ -85,6 +87,21 @@ h1 {
 
 .ticket-message {
   color: #555;
+}
+
+.ticket-link a {
+  color: #1a0dab;
+  text-decoration: none;
+}
+
+.ticket-link a:hover {
+  text-decoration: underline;
+}
+
+.ticket-category {
+  font-size: 0.85em;
+  color: #888;
+  margin-top: 5px;
 }
 
 .admin-panel {
