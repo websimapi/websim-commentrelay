@@ -71,9 +71,9 @@ class Collection {
       }
       // Map fetched comments into our local structure.
       this.data = data.comments.map(({ comment }) => {
-        const children = comment.content.children;
+        // Now we assume comment.content is a plain text string.
         return {
-          message: children[0]?.children[0]?.text || '',
+          message: typeof comment.content === 'string' ? comment.content : '',
           username: comment.author.username,
           id: comment.id,
           createdAt: comment.created_at
@@ -89,9 +89,8 @@ class Collection {
     try {
       const project = await window.websim.getCurrentProject();
       const projectId = project.id;
-      // Use the helper function to only pass the text data in the required structure.
-      const docContent = parseTextToDocument(data.message);
-      const content = JSON.stringify(docContent);
+      // Instead of converting to a JSON document structure, store the raw text input.
+      const content = data.message.trim();
 
       let commentResponse;
       if (window.websim && typeof window.websim.createComment === 'function') {
@@ -107,9 +106,9 @@ class Collection {
         commentResponse = await response.json();
       }
       const comment = commentResponse.comment;
-      const children = comment.content.children;
+      // Create new comment object using raw text from comment.content.
       const newComment = {
-        message: children[0]?.children[0]?.text || '',
+        message: typeof comment.content === 'string' ? comment.content : '',
         username: comment.author.username,
         id: comment.id || crypto.randomUUID(),
         createdAt: comment.created_at
