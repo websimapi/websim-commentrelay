@@ -88,6 +88,15 @@ h1 {
   color: #555;
 }
 
+.ticket-links {
+  margin-top: 10px;
+}
+
+.ticket-links a {
+  color: #1a0dab;
+  text-decoration: underline;
+}
+
 .admin-panel {
   background-color: #ffe0b2;
   border: 1px solid #ffb74d;

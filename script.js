@@ -1,3 +1,9 @@
+// Helper function to extract URLs from text
+function extractUrls(text) {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return text.match(urlRegex) || [];
+}
+
 function App() {
   const [tickets, setTickets] = React.useState([]);
   const [newTicket, setNewTicket] = React.useState('');
@@ -20,6 +26,7 @@ function App() {
       try {
         if (window.websim && typeof window.websim.getUser === 'function') {
           const user = await window.websim.getUser();
+          // Only show admin panel if the username is exactly "synthi"
           setIsAdmin(user && user.username === "synthi");
         } else {
           setIsAdmin(false);
@@ -72,6 +79,7 @@ function App() {
 }
 
 function Ticket({ ticket }) {
+  const urls = extractUrls(ticket.message);
   return (
     <div className="ticket">
       <div className="ticket-author">
@@ -86,6 +94,15 @@ function Ticket({ ticket }) {
         <span>{new Date(ticket.createdAt).toLocaleString()}</span>
       </div>
       <p className="ticket-message">{ticket.message}</p>
+      {urls.length > 0 && (
+        <div className="ticket-links">
+          {urls.map((url, index) => (
+            <div key={index}>
+              <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
