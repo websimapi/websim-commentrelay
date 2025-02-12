@@ -6,44 +6,122 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
 }
 
 .container {
-  background: white;
-  padding: 20px;
+  background-color: white;
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 90%;
-  max-width: 500px;
+  padding: 20px;
+  width: 80%;
+  max-width: 800px;
 }
 
-textarea {
-  width: 100%;
+h1 {
+  text-align: center;
+  color: #333;
+}
+
+.ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ticket-form textarea {
+  resize: vertical;
   padding: 10px;
-  font-family: inherit;
   border: 1px solid #ddd;
   border-radius: 4px;
-  resize: vertical;
+  font-family: inherit;
 }
 
-button {
+.ticket-form button {
   background-color: #4CAF50;
   color: white;
   padding: 10px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  margin-top: 10px;
-  width: 100%;
   font-size: 16px;
 }
 
-button:hover {
+.ticket-form button:hover {
   background-color: #45a049;
 }
 
-p {
-  margin-top: 10px;
-  text-align: center;
+.ticket {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+}
+
+.ticket-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.ticket-author-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.ticket-author-username {
+  font-weight: bold;
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: #777;
+  font-size: 0.9em;
+}
+
+.ticket-message {
+  color: #555;
+}
+
+.admin-panel {
+  background-color: #ffe0b2;
+  border: 1px solid #ffb74d;
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.admin-panel h2 {
+  margin-top: 0;
+  color: #e65100;
+}
+
+.admin-ticket {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ffcc80;
+  padding: 5px 0;
+}
+
+.admin-ticket:last-child {
+  border-bottom: none;
+}
+
+.admin-ticket button {
+  background-color: #e65100;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.admin-ticket button:hover {
+  background-color: #bf360c;
 }

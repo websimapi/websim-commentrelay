@@ -1,54 +1,111 @@
 function App() {
-  const [text, setText] = React.useState('');
-  const [status, setStatus] = React.useState('');
+  const [tickets, setTickets] = React.useState([]);
+  const [newTicket, setNewTicket] = React.useState('');
+  const [room, setRoom] = React.useState(null);
+  const [isAdmin, setIsAdmin] = React.useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setStatus("Posting comment...");
-    // Create the metadata comment as a document with a single paragraph.
-    const content = { 
-      type: "document", 
-      children: [
-        {
-          type: "paragraph",
-          children: [
-            { type: "text", text }
-          ]
-        }
-      ]
+  // Initialize WebsimSocket room and subscribe to ticket updates.
+  React.useEffect(() => {
+    const initRoom = async () => {
+      const newRoom = new WebsimSocket();
+      setRoom(newRoom);
+      newRoom.collection('comment').subscribe(setTickets);
     };
+    initRoom();
+  }, []);
 
-    try {
-      if (window.websim && typeof window.websim.createComment === 'function') {
-        // Get the current project and use its id to post the comment.
-        const project = await window.websim.getCurrentProject();
-        await window.websim.createComment(project.id, { content: JSON.stringify(content) });
-        setStatus("Comment posted successfully!");
-      } else {
-        // Fallback: simulate posting a comment (e.g. log the metadata)
-        console.log("Metadata comment created:", content);
-        setStatus("Simulated comment (no API available).");
+  // Check admin/moderator status every second.
+  React.useEffect(() => {
+    const intervalId = setInterval(async () => {
+      try {
+        if (window.websim && typeof window.websim.getUser === 'function') {
+          const user = await window.websim.getUser();
+          setIsAdmin(user && user.username === "synthi");
+        } else {
+          setIsAdmin(false);
+        }
+      } catch (error) {
+        console.error("Error checking admin status:", error);
+        setIsAdmin(false);
       }
-    } catch (error) {
-      console.error("Error posting comment:", error);
-      setStatus("Error posting comment.");
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, []);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (newTicket.trim() !== '' && room) {
+      await room.collection('comment').create({ message: newTicket });
+      setNewTicket('');
     }
-    setText('');
+  };
+
+  // Handler for deleting a ticket (admin only) that removes it from the database.
+  const handleDeleteTicket = async (ticketId) => {
+    if (room) {
+      await room.collection('comment').delete(ticketId);
+      console.log("Ticket deleted:", ticketId);
+    }
   };
 
   return (
     <div className="container">
-      <h1>Post a Comment</h1>
-      <form onSubmit={handleSubmit}>
+      <h1>Websim Help Forum</h1>
+      <form className="ticket-form" onSubmit={handleSubmit}>
         <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Enter your comment..."
-          rows="4"
+          value={newTicket}
+          onChange={(e) => setNewTicket(e.target.value)}
+          placeholder="Enter your ticket message..."
         />
-        <button type="submit">Post Comment</button>
+        <button type="submit">Submit Ticket</button>
       </form>
-      {status && <p>{status}</p>}
+      {isAdmin && (
+        <AdminPanel tickets={tickets} onDeleteTicket={handleDeleteTicket} />
+      )}
+      <div>
+        {tickets.map(ticket => (
+          <Ticket key={ticket.id} ticket={ticket} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Ticket({ ticket }) {
+  return (
+    <div className="ticket">
+      <div className="ticket-author">
+        <img 
+          className="ticket-author-avatar" 
+          src={`https://images.websim.ai/avatar/${ticket.username}`} 
+          alt={ticket.username} 
+        />
+        <span className="ticket-author-username">{ticket.username}</span>
+      </div>
+      <div className="ticket-header">
+        <span>{new Date(ticket.createdAt).toLocaleString()}</span>
+      </div>
+      <p className="ticket-message">{ticket.message}</p>
+    </div>
+  );
+}
+
+function AdminPanel({ tickets, onDeleteTicket }) {
+  return (
+    <div className="admin-panel">
+      <h2>Moderator/Admin Panel</h2>
+      {tickets.length === 0 ? (
+        <p>No tickets to moderate.</p>
+      ) : (
+        tickets.map(ticket => (
+          <div className="admin-ticket" key={ticket.id}>
+            <div>
+              <strong>{ticket.username}</strong>: {ticket.message}
+            </div>
+            <button onClick={() => onDeleteTicket(ticket.id)}>Delete</button>
+          </div>
+        ))
+      )}
     </div>
   );
 }
