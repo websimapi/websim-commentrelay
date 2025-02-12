@@ -1,6 +1,38 @@
 // Removed ES6 module exports and attached WebsimSocket to the global window.
 // Updated to use the fetch API as a fallback when window.websim functions are not available.
 
+/**
+ * A helper function that parses raw text input into a document structure.
+ * This returns an object with the format:
+ * {
+ *   "type": "document",
+ *   "children": [
+ *     {
+ *       "type": "paragraph",
+ *       "children": [
+ *         { "type": "text", "text": "Your text here" }
+ *       ]
+ *     }
+ *   ]
+ * }
+ */
+function parseTextToDocument(text) {
+  return {
+    type: "document",
+    children: [
+      {
+        type: "paragraph",
+        children: [
+          {
+            type: "text",
+            text: text.trim()
+          }
+        ]
+      }
+    ]
+  };
+}
+
 class WebsimSocket {
   constructor() {
     this.callbacks = {};
@@ -57,14 +89,9 @@ class Collection {
     try {
       const project = await window.websim.getCurrentProject();
       const projectId = project.id;
-      // Build content object array with raw text input.
-      const contentObj = [
-        {
-          type: "paragraph",
-          children: [{ type: "text", text: data.message }]
-        }
-      ];
-      const content = JSON.stringify({ type: "document", children: contentObj });
+      // Use the helper function to only pass the text data in the required structure.
+      const docContent = parseTextToDocument(data.message);
+      const content = JSON.stringify(docContent);
 
       let commentResponse;
       if (window.websim && typeof window.websim.createComment === 'function') {
