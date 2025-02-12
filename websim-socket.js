@@ -56,7 +56,7 @@ class Collection {
     try {
       const project = await window.websim.getCurrentProject();
       const projectId = project.id;
-      // Use raw text input directly instead of JSON structure.
+      // Use raw text input directly.
       const content = data.message;
 
       let commentResponse;

@@ -38,6 +38,13 @@ h1 {
   font-family: inherit;
 }
 
+.ticket-form select {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
 .ticket-form button {
   background-color: #4CAF50;
   color: white;
@@ -82,6 +89,12 @@ h1 {
   margin-bottom: 5px;
   color: #777;
   font-size: 0.9em;
+}
+
+.ticket-category {
+  font-style: italic;
+  color: #888;
+  margin-bottom: 5px;
 }
 
 .ticket-message {
