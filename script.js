@@ -1,14 +1,6 @@
-// Modified extractUrls to safely handle non-string input.
-function extractUrls(text) {
-  if (typeof text !== 'string') return [];
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  return text.match(urlRegex) || [];
-}
-
 function App() {
   const [tickets, setTickets] = React.useState([]);
   const [newTicket, setNewTicket] = React.useState('');
-  const [category, setCategory] = React.useState('Bug Report');
   const [room, setRoom] = React.useState(null);
   const [isAdmin, setIsAdmin] = React.useState(false);
 
@@ -28,7 +20,6 @@ function App() {
       try {
         if (window.websim && typeof window.websim.getUser === 'function') {
           const user = await window.websim.getUser();
-          // Only show the admin panel if the username is exactly "synthi"
           setIsAdmin(user && user.username === "synthi");
         } else {
           setIsAdmin(false);
@@ -44,9 +35,7 @@ function App() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (newTicket.trim() !== '' && room) {
-      // Combine the selected category and the ticket message into one raw text input.
-      const rawMessage = `[${category}] ${newTicket}`;
-      await room.collection('comment').create({ message: rawMessage });
+      await room.collection('comment').create({ message: newTicket });
       setNewTicket('');
     }
   };
@@ -63,15 +52,6 @@ function App() {
     <div className="container">
       <h1>Websim Help Forum</h1>
       <form className="ticket-form" onSubmit={handleSubmit}>
-        <select 
-          value={category} 
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="Bug Report">Bug Report</option>
-          <option value="Feature Request">Feature Request</option>
-          <option value="General Question">General Question</option>
-          <option value="Other">Other</option>
-        </select>
         <textarea
           value={newTicket}
           onChange={(e) => setNewTicket(e.target.value)}
@@ -92,16 +72,6 @@ function App() {
 }
 
 function Ticket({ ticket }) {
-  // Extract category and message text from ticket.message if formatted as "[Category] message"
-  const categoryPattern = /^\[([^\]]+)\]\s*/;
-  let ticketCategory = null;
-  let messageText = ticket.message;
-  const match = ticket.message.match(categoryPattern);
-  if (match) {
-    ticketCategory = match[1];
-    messageText = ticket.message.replace(categoryPattern, '');
-  }
-  const urls = extractUrls(messageText);
   return (
     <div className="ticket">
       <div className="ticket-author">
@@ -115,19 +85,7 @@ function Ticket({ ticket }) {
       <div className="ticket-header">
         <span>{new Date(ticket.createdAt).toLocaleString()}</span>
       </div>
-      {ticketCategory && (
-        <div className="ticket-category">Category: {ticketCategory}</div>
-      )}
-      <p className="ticket-message">{messageText}</p>
-      {urls.length > 0 && (
-        <div className="ticket-links">
-          {urls.map((url, index) => (
-            <div key={index}>
-              <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
-            </div>
-          ))}
-        </div>
-      )}
+      <p className="ticket-message">{ticket.message}</p>
     </div>
   );
 }
